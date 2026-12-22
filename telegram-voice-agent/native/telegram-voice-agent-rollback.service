@@ -1,0 +1,7 @@
+# Started by systemd when telegram-voice-agent keeps crashing (OnFailure=).
+[Unit]
+Description=Roll telegram-voice-agent back to its last working commit
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tva-rollback

@@ -1,0 +1,17 @@
+services:
+  agent:
+    build: .
+    container_name: telegram-voice-agent
+    env_file: .env
+    restart: unless-stopped        # comes back after crashes and server reboots
+    init: true                     # reaps zombie processes left by killed commands
+    volumes:
+      - ./data:/app/data           # Codex sign-in and threads, Claude Code sessions, memory, reminders, Whisper model cache
+      - ./workspace:/workspace     # the agent's working folder for files, repos, scripts
+      # Optional: let the agent SSH into the host server (see README "Managing the host")
+      # - ./ssh:/root/.ssh:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

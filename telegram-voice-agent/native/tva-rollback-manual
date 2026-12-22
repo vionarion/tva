@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Manually return to the commit immediately before the current one.
+# Installed root-owned; callable by the bot user only through the exact sudoers rule.
+set -euo pipefail
+REPO=@REPO@
+RUN_AS=@USER@
+SERVICE=telegram-voice-agent
+
+HOME_DIR=$(getent passwd "$RUN_AS" | cut -d: -f6)
+git_() { runuser -u "$RUN_AS" -- env HOME="$HOME_DIR" git -C "$REPO" "$@"; }
+
+if [ -n "$(git_ status --porcelain)" ]; then
+  echo "Rollback refused: repository has uncommitted changes. Commit or save them first." >&2
+  exit 1
+fi
+
+head=$(git_ rev-parse HEAD)
+target=$(git_ rev-parse --verify 'HEAD^') || {
+  echo "Rollback refused: there is no previous commit." >&2
+  exit 1
+}
+branch="manual-rollback/$(date +%Y%m%d-%H%M%S)"
+
+git_ branch "$branch" "$head"
+git_ reset --hard "$target"
+echo "Returned to ${target:0:7}; previous state saved as $branch. Restarting $SERVICE."
+systemctl restart "$SERVICE"

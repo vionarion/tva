@@ -1,0 +1,7 @@
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+# Only real errors: pyflakes (F) and pycodestyle error codes (E9, syntax-level). No style/formatting rules.
+select = ["E9", "F"]

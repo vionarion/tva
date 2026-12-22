@@ -1,0 +1,23 @@
+# Installed by native/install.sh, which fills in the @...@ placeholders.
+[Unit]
+Description=Telegram voice agent (Codex, Claude Code)
+After=network-online.target
+Wants=network-online.target
+# Crashing 4 times in 5 minutes marks the unit failed, which triggers the rollback.
+StartLimitIntervalSec=300
+StartLimitBurst=4
+OnFailure=telegram-voice-agent-rollback.service
+
+[Service]
+User=@USER@
+WorkingDirectory=@APP@
+EnvironmentFile=@APP@/.env
+Environment=DATA_DIR=@APP@/data WORKSPACE_DIR=@APP@/workspace CODEX_HOME=@APP@/data/codex CLAUDE_CONFIG_DIR=@APP@/data/claude PYTHONUNBUFFERED=1
+# Picks up new dependencies after a code change; a failure here (e.g. offline) is ignored.
+ExecStartPre=-@APP@/.venv/bin/pip install -q --disable-pip-version-check -r requirements.txt
+ExecStart=@APP@/.venv/bin/python -m agent_bot.bot
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

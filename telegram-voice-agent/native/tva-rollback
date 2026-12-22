@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Run by telegram-voice-agent-rollback.service when the bot keeps crashing: saves the broken
+# state to a branch, resets to the last commit that ran healthy, restarts, and tells the user.
+set -uo pipefail
+APP=@APP@
+REPO=@REPO@
+RUN_AS=@USER@
+SERVICE=telegram-voice-agent
+
+HOME_DIR=$(getent passwd "$RUN_AS" | cut -d: -f6)
+git_() { runuser -u "$RUN_AS" -- env HOME="$HOME_DIR" git -C "$REPO" "$@"; }
+env_value() { grep -m1 "^$1=" "$APP/.env" | cut -d= -f2- | tr -d "\"'"; }
+
+notify() {
+  local token chat
+  token=$(env_value TELEGRAM_BOT_TOKEN)
+  chat=$(env_value ALLOWED_USER_IDS | tr -d ' ' | cut -d, -f1)
+  [ -n "$token" ] && [ -n "$chat" ] || return 0
+  curl -s -m 20 -o /dev/null "https://api.telegram.org/bot${token}/sendMessage" \
+    --data-urlencode "chat_id=${chat}" --data-urlencode "text=$1" || true
+}
+
+# systemd fires OnFailure= on every crash; act only once it stopped restarting
+# (between crashes the unit is activating/auto-restart, at the start limit it is failed).
+[ "$(systemctl show -P ActiveState "$SERVICE")" = "failed" ] || exit 0
+
+good=$(cat "$APP/data/last_good_commit" 2>/dev/null || true)
+head=$(git_ rev-parse HEAD 2>/dev/null || true)
+
+if [ -z "$good" ] || { [ "$good" = "$head" ] && [ -z "$(git_ status --porcelain)" ]; }; then
+  # Nothing newer to undo: the problem is elsewhere (token, network, disk...). Don't loop.
+  notify "⚠️ The bot keeps crashing and there is no newer code to roll back. On the server: journalctl -u $SERVICE -n 50"
+  exit 0
+fi
+
+branch="broken/$(date +%Y%m%d-%H%M%S)"
+git_ add -A
+git_ -c user.name="Automatic rollback" -c user.email="rollback@localhost" \
+  commit -q -m "Broken state saved by automatic rollback" || true
+git_ branch "$branch"
+git_ reset -q --hard "$good"
+
+notify "♻️ The new version kept crashing, so I rolled back to ${good:0:7}. The broken version is saved in git branch $branch. Details: journalctl -u $SERVICE -n 50"
+systemctl reset-failed "$SERVICE"
+systemctl start "$SERVICE"

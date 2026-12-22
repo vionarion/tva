@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Restart the bot after the agent changed its own code. Installed root-owned in
+# /usr/local/sbin; the bot's user may run it with sudo (see install.sh).
+# Checks the new code first and refuses to restart if it does not even import.
+set -euo pipefail
+APP=@APP@
+RUN_AS=@USER@
+SERVICE=telegram-voice-agent
+
+echo "==> Installing requirements and checking that the code imports..."
+HOME_DIR=$(getent passwd "$RUN_AS" | cut -d: -f6)
+if ! runuser -u "$RUN_AS" -- env HOME="$HOME_DIR" bash -c "cd '$APP' \
+    && .venv/bin/pip install -q --disable-pip-version-check -r requirements.txt \
+    && .venv/bin/python -m compileall -q agent_bot \
+    && .venv/bin/python -c 'import agent_bot.bot'"; then
+  echo "Check failed: NOT restarting. Fix the error above first." >&2
+  exit 1
+fi
+
+# Delayed, so the agent can still send its reply before its own process is stopped.
+systemd-run --quiet --collect --on-active=5 --unit="tva-restart-$(date +%s)" \
+  /usr/bin/systemctl restart "$SERVICE"
+echo "OK: restart in 5 seconds. If the new version keeps crashing, it is rolled back automatically."

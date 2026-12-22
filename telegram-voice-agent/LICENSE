@@ -1,0 +1,52 @@
+Commercial Source-Available License
+
+Copyright (c) 2026 Vyacheslav Komissarov. All rights reserved.
+
+1. Definitions
+"Software" means this repository: source code, scripts, configuration
+templates and documentation. "Licensor" means Vyacheslav Komissarov.
+"Commercial Use" means any use that is directed toward commercial advantage
+or monetary compensation, including: running the Software as part of a paid
+product or service, offering it to customers or clients, using it inside a
+for-profit organization for business operations, reselling, sublicensing or
+hosting it for third parties.
+
+2. Free use (non-commercial)
+You may, free of charge, view, copy and modify the Software and run it for
+personal, educational, research and evaluation purposes, provided that no
+Commercial Use is involved.
+
+3. Commercial use requires a paid license
+Any Commercial Use requires a separate written commercial license from the
+Licensor. Without it, Commercial Use is not permitted. To obtain a
+commercial license, contact the Licensor via the GitHub account "vionarion".
+
+4. Restrictions
+Without the Licensor's written permission you may not: (a) sell, sublicense,
+rent or redistribute the Software or derivative works for compensation;
+(b) offer the Software or a derivative as a hosted or managed service;
+(c) remove or alter copyright and license notices; (d) circumvent any
+license checks added to the Software.
+
+5. Redistribution
+You may share copies or modifications for non-commercial purposes only,
+and only together with this license text and the copyright notice.
+
+6. Ownership
+The Software is licensed, not sold. The Licensor retains all rights not
+expressly granted. Contributions you submit may be used by the Licensor
+under the terms of a commercial license.
+
+7. Termination
+Any breach of this license terminates your rights automatically. You must
+then stop using the Software and delete all copies.
+
+8. No warranty; limitation of liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NON-INFRINGEMENT. THE LICENSOR IS NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE USE OF THE SOFTWARE, TO THE MAXIMUM EXTENT
+PERMITTED BY LAW.
+
+9. Third-party components
+Third-party dependencies remain under their own licenses.

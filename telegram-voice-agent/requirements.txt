@@ -1,0 +1,8 @@
+faster-whisper==1.2.1
+# faster-whisper 1.2.1 breaks with PyAV >= 16 (removed metadata_errors arg)
+av==15.1.0
+python-telegram-bot[job-queue]==22.8
+httpx==0.28.1
+pypdf==6.21.4
+claude-agent-sdk==0.2.175
+piper-tts==1.8.0
