@@ -9,7 +9,7 @@
 - ⏰ "Every day at 8 send me a server summary."
 - 📎 Send a screenshot or a PDF and ask about it.
 
-It asks for your approval before each shell command, remembers what you tell it, and can switch between AI providers.
+It can ask for your approval before running commands, remembers what you tell it, and can switch between AI providers.
 
 ## Quick start
 
