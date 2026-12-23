@@ -44,6 +44,7 @@ sudo bash deploy.sh
 - [Настройки](docs/ru/configuration.md)
 - [Установка без Docker с самообновлением](docs/ru/native.md)
 - [Безопасность](docs/ru/security.md)
+- [Как устроен бот](docs/ru/architecture.md)
 
 ## Лицензия
 

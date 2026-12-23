@@ -44,6 +44,7 @@ Now send your bot a voice message.
 - [Settings](docs/en/configuration.md)
 - [Self-updating install without Docker](docs/en/native.md)
 - [Security](docs/en/security.md)
+- [Architecture](docs/en/architecture.md)
 
 ## License
 

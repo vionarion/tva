@@ -8,6 +8,7 @@ Apply changes with `sudo docker compose up -d`. A commented template is in [.env
 |---|---|---|
 | `TELEGRAM_BOT_TOKEN` | required | token from @BotFather |
 | `ALLOWED_USER_IDS` | required | who may use the bot, comma-separated |
+| `ANTHROPIC_API_KEY` | off | API key for the Claude provider |
 | `AGENT_MODEL` | built in | default model per provider, comma-separated |
 | `TASK_MODEL` | as in chat | model for scheduled and background jobs |
 | `DEPARTMENT_MODELS` | off | model per scheduled department |
@@ -21,6 +22,8 @@ Apply changes with `sudo docker compose up -d`. A commented template is in [.env
 | `MAX_AGENT_STEPS` | 40 | model turns per message |
 | `QUIET_HOURS` | off | quiet period, e.g. 23:00-08:00 |
 | `TZ` | UTC | your timezone |
+| `PERSONA_FILE` | off | a text file that replaces the built-in system prompt |
+| `DISALLOWED_TOOLS` | off | Claude tools to switch off, comma-separated |
 
 ## Where data lives
 

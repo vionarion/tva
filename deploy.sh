@@ -31,11 +31,11 @@ if [ ! -f .env ]; then
   echo "==> First-time setup. Your answers are saved to $(pwd)/.env"
   read -rp "Telegram bot token (from @BotFather): " TG
   read -rp "Your Telegram user ID (numbers, comma-separated for several; from @userinfobot): " IDS
-  read -rsp "Claude subscription token from \`claude setup-token\` (optional, Enter to skip; input hidden): " AK; echo
+  read -rsp "Anthropic API key for the Claude provider (optional, Enter to skip; input hidden): " AK; echo
   read -rp "Your timezone [Europe/Madrid]: " TZV; TZV=${TZV:-Europe/Madrid}
   read -rp "Main language you speak, e.g. es/en/ru (empty = auto-detect): " LANGV
   cp .env.example .env
-  sed -i "s|^TELEGRAM_BOT_TOKEN=.*|TELEGRAM_BOT_TOKEN=${TG}|; s|^ALLOWED_USER_IDS=.*|ALLOWED_USER_IDS=${IDS}|; s|^CLAUDE_CODE_OAUTH_TOKEN=.*|CLAUDE_CODE_OAUTH_TOKEN=${AK}|; s|^TZ=.*|TZ=${TZV}|; s|^WHISPER_LANGUAGE=.*|WHISPER_LANGUAGE=${LANGV}|" .env
+  sed -i "s|^TELEGRAM_BOT_TOKEN=.*|TELEGRAM_BOT_TOKEN=${TG}|; s|^ALLOWED_USER_IDS=.*|ALLOWED_USER_IDS=${IDS}|; s|^ANTHROPIC_API_KEY=.*|ANTHROPIC_API_KEY=${AK}|; s|^TZ=.*|TZ=${TZV}|; s|^WHISPER_LANGUAGE=.*|WHISPER_LANGUAGE=${LANGV}|" .env
   chmod 600 .env
 fi
 
