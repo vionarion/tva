@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 
-def _atomic_write(path: Path, data: Any) -> None:
+def atomic_write_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -48,12 +48,12 @@ class Store:
     def save_session(self, chat_id: int, session_id: str) -> None:
         sessions = _read(self._sessions_path, {})
         sessions[str(chat_id)] = session_id
-        _atomic_write(self._sessions_path, sessions)
+        atomic_write_json(self._sessions_path, sessions)
 
     def clear_session(self, chat_id: int) -> None:
         sessions = _read(self._sessions_path, {})
         if sessions.pop(str(chat_id), None) is not None:
-            _atomic_write(self._sessions_path, sessions)
+            atomic_write_json(self._sessions_path, sessions)
 
     # --- the one chat turn currently in flight, to resume it if a restart cuts it off ---
     @property
@@ -66,7 +66,7 @@ class Store:
     def save_provider_session(self, chat_id: int, provider: str, session_id: str) -> None:
         sessions = _read(self._provider_sessions_path, {})
         sessions.setdefault(provider, {})[str(chat_id)] = session_id
-        _atomic_write(self._provider_sessions_path, sessions)
+        atomic_write_json(self._provider_sessions_path, sessions)
 
     def clear_provider_sessions(self, chat_id: int, provider: str | None = None) -> None:
         """Forget the chat's sessions with every provider, or only with the given one."""
@@ -76,7 +76,7 @@ class Store:
             if provider is None or name == provider:
                 changed |= provider_sessions.pop(str(chat_id), None) is not None
         if changed:
-            _atomic_write(self._provider_sessions_path, sessions)
+            atomic_write_json(self._provider_sessions_path, sessions)
 
     @property
     def _openrouter_history_path(self) -> Path:
@@ -88,17 +88,17 @@ class Store:
     def save_openrouter_history(self, chat_id: int, messages: list[dict]) -> None:
         histories = _read(self._openrouter_history_path, {})
         histories[str(chat_id)] = messages
-        _atomic_write(self._openrouter_history_path, histories)
+        atomic_write_json(self._openrouter_history_path, histories)
 
     def clear_openrouter_history(self, chat_id: int) -> None:
         histories = _read(self._openrouter_history_path, {})
         if histories.pop(str(chat_id), None) is not None:
-            _atomic_write(self._openrouter_history_path, histories)
+            atomic_write_json(self._openrouter_history_path, histories)
 
     def save_pending(
         self, chat_id: int, text: str, session_id: str | None, attempt: int, provider: str = "codex"
     ) -> None:
-        _atomic_write(self._pending_path, {
+        atomic_write_json(self._pending_path, {
             "chat_id": chat_id, "text": text, "session_id": session_id,
             "attempt": attempt, "self_update": False, "provider": provider,
         })
@@ -116,7 +116,7 @@ class Store:
         pending = self.load_pending()
         if pending:
             pending["self_update"] = True
-            _atomic_write(self._pending_path, pending)
+            atomic_write_json(self._pending_path, pending)
 
     # --- fallback mode per chat: its own session and a log of what happened there ---
     @property
@@ -132,7 +132,7 @@ class Store:
             states[str(chat_id)] = state
         else:
             states.pop(str(chat_id), None)
-        _atomic_write(self._fallback_path, states)
+        atomic_write_json(self._fallback_path, states)
 
     # --- long-term memory (shared across chats) ---
     @property
@@ -143,7 +143,7 @@ class Store:
         return _read(self._memory_path, {})
 
     def save_memory(self, memory: dict[str, str]) -> None:
-        _atomic_write(self._memory_path, memory)
+        atomic_write_json(self._memory_path, memory)
 
     # --- private topics ("private": true in the topic's settings): own SQLite base, other chats don't see it ---
     def is_private(self, chat_id: int | None) -> bool:
@@ -186,9 +186,9 @@ class Store:
     def save_settings(self, settings: dict) -> None:
         scope = settings_scope.get()
         if not scope:
-            _atomic_write(self._settings_path, settings)
+            atomic_write_json(self._settings_path, settings)
             return
         base = _read(self._settings_path, {})  # in a topic only the values that differ from the global ones are kept
         diff = {k: v for k, v in settings.items() if k != "topics" and base.get(k) != v}
         base.setdefault("topics", {})[str(scope)] = diff
-        _atomic_write(self._settings_path, base)
+        atomic_write_json(self._settings_path, base)

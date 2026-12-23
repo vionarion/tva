@@ -14,6 +14,8 @@ from pathlib import Path
 
 import httpx
 
+from .storage import atomic_write_json
+
 LIMIT_NAMES = {
     "five_hour": "5-hour limit",
     "seven_day": "weekly limit",
@@ -83,8 +85,7 @@ class UsageTracker:
             "resets_at": info.resets_at,
             "utilization": info.utilization,
         }
-        self.limits_path.parent.mkdir(parents=True, exist_ok=True)
-        self.limits_path.write_text(json.dumps(self._limits), encoding="utf-8")
+        atomic_write_json(self.limits_path, self._limits)
 
     def clear_limits(self) -> None:
         self._limits = {}

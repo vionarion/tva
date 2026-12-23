@@ -2,10 +2,10 @@ import json
 import logging
 import os
 import subprocess
-from time import sleep
 from dataclasses import dataclass
 from datetime import time
 from pathlib import Path
+from time import sleep
 from zoneinfo import ZoneInfo
 
 log = logging.getLogger(__name__)

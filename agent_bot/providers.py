@@ -77,43 +77,53 @@ def _zai_model(agent) -> str:
 
 
 async def _run_claude(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_claude(chat_id, content, io, session_id, model, effort=effort, max_turns=max_turns, language=language)
+    from .backends import claude
+    return await claude.run(agent, chat_id, content, io, session_id, model, effort=effort, max_turns=max_turns, language=language)
 
 
 async def _run_zai(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_claude(chat_id, content, io, session_id, model, zai=True, max_turns=max_turns, language=language)
+    from .backends import claude
+    return await claude.run(agent, chat_id, content, io, session_id, model, zai=True, max_turns=max_turns, language=language)
 
 
 async def _run_deepseek_api(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_claude(chat_id, content, io, session_id, model, deepseek=True, max_turns=max_turns, language=language)
+    from .backends import claude
+    return await claude.run(agent, chat_id, content, io, session_id, model, deepseek=True, max_turns=max_turns, language=language)
 
 
 async def _run_antigravity(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_antigravity(chat_id, content, io, session_id, model, effort=effort)
+    from .backends import antigravity
+    return await antigravity.run(agent, chat_id, content, io, session_id, model, effort=effort)
 
 
 async def _run_openrouter(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_openrouter(chat_id, content, io, session_id, model)
+    from .backends import openrouter
+    return await openrouter.run(agent, chat_id, content, io, session_id, model)
 
 
 async def _run_kimi(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_kimi(chat_id, content, io, session_id, model)
+    from .backends import kimi
+    return await kimi.run(agent, chat_id, content, io, session_id, model)
 
 
 async def _run_deepseek_harness(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_deepseek_harness(chat_id, content, io, session_id, model)
+    from .backends import deepseek_harness
+    return await deepseek_harness.run(agent, chat_id, content, io, session_id, model)
 
 
 async def _run_opencode(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_opencode(chat_id, content, io, session_id, model)
+    from .backends import opencode
+    return await opencode.run(agent, chat_id, content, io, session_id, model)
 
 
 async def _run_grok(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_grok(chat_id, content, io, session_id, model)
+    from .backends import grok
+    return await grok.run(agent, chat_id, content, io, session_id, model)
 
 
 async def _run_codex(agent, chat_id, content, io, session_id, model, *, effort, max_turns, language):
-    return await agent._run_codex(chat_id, content, io, session_id, model, effort=effort, max_turns=max_turns)
+    from .backends import codex
+    return await codex.run(agent, chat_id, content, io, session_id, model, effort=effort, max_turns=max_turns)
 
 
 PROVIDERS: dict[str, ProviderSpec] = {
