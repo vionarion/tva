@@ -1,7 +1,12 @@
 [tool.ruff]
 line-length = 120
-target-version = "py314"
+target-version = "py312"
 
 [tool.ruff.lint]
 # Only real errors: pyflakes (F) and pycodestyle error codes (E9, syntax-level). No style/formatting rules.
 select = ["E9", "F"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

@@ -22,8 +22,10 @@ class UsageMemoryMixin:
         # Subscription limits are known only for Claude; other providers show local counts.
         claude = self.agent.provider == "claude"
         live = await self.usage.live_limits(os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")) if claude else None
+        # An API key is billed per token, so the subscription footnote would be wrong.
+        subscription = claude and bool(os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") or not os.environ.get("ANTHROPIC_API_KEY"))
         text = (
-            f"{live or self.usage.summary(claude=claude)}\n\n{self.usage.summary_ru()}"
+            f"{live or self.usage.summary(claude=subscription)}\n\n{self.usage.summary_ru()}"
             f"\n\nПровайдер: {self.agent.provider_label} · модель: {self.agent.model} · effort: {self.agent.effort}"
         )
         if claude:

@@ -218,6 +218,12 @@ def _error(agent, result: ResultMessage, fallback: bool) -> str:
             "Claude Code request rejected (code=%s, status=%s)",
             api_error_code or "unknown", api_error_status or "unknown",
         )
+    uses_api_key = bool(os.environ.get("ANTHROPIC_API_KEY")) and not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")
+    if uses_api_key and (api_error_code or api_error_status in (401, 403)):
+        return (
+            "Claude отклонил запрос по API-ключу. Проверь ANTHROPIC_API_KEY, баланс и права ключа "
+            "в консоли Anthropic. Пока можно выбрать другого провайдера через /provider."
+        )
     if api_error_code == "oauth_not_allowed_for_organization":
         return (
             "Claude Pro подключён, но текущая организация запрещает Claude Code. "
