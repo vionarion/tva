@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run the bot natively (systemd, no Docker) so it can edit and restart itself.
-# Usage, from the repository:  sudo bash telegram-voice-agent/native/install.sh
+# Usage, from the repository:  sudo bash native/install.sh
 #
 # - runs the bot as an unprivileged user (default "claude", created if missing)
 # - puts the repository in that user's home, moving over .env, data/ and workspace/
@@ -12,7 +12,7 @@ RUN_AS=${BOT_USER:-claude}
 SERVICE=telegram-voice-agent
 SRC_APP=$(cd "$(dirname "$0")/.." && pwd)
 SRC_REPO=$(git -C "$SRC_APP" rev-parse --show-toplevel)
-APP_REL=${SRC_APP#"$SRC_REPO"/}
+APP_REL=${SRC_APP#"$SRC_REPO"}   # empty when the bot is at the repository root
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "Please run as root:  sudo bash $0"; exit 1
@@ -42,7 +42,7 @@ as_user() { runuser -u "$RUN_AS" -- env HOME="$HOME_DIR" "$@"; }
 
 # 2. The repository, in the bot user's home
 REPO=$HOME_DIR/$(basename "$SRC_REPO")
-APP=$REPO/$APP_REL
+APP=$REPO$APP_REL
 if [ "$SRC_REPO" != "$REPO" ]; then
   if [ -e "$REPO" ]; then
     echo "$REPO already exists; move it away or run this script from it."; exit 1

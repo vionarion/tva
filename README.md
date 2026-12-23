@@ -1,4 +1,4 @@
-# Telegram Voice Agent
+# TVA: Telegram Voice Agent
 
 Talk to your own AI agent through Telegram voice notes, 24/7.
 
@@ -34,12 +34,9 @@ Any Linux VPS with **2 GB RAM or more** works (Hetzner, DigitalOcean, etc.).
 SSH into the VPS, then:
 
 ```bash
-# The repo is private: log in to GitHub once (choose HTTPS, then "Login with a web browser")
-sudo apt-get update && sudo apt-get install -y git gh
-gh auth login
-
-gh repo clone vionarion/telegram-voice-agent-share Claude_Agents
-cd Claude_Agents/telegram-voice-agent
+sudo apt-get update && sudo apt-get install -y git
+git clone https://github.com/vionarion/tva.git
+cd tva
 sudo bash deploy.sh        # installs Docker, asks for Telegram settings, builds and starts the bot
 ```
 
@@ -110,8 +107,8 @@ Codex stores each chat as a persistent thread. A Claude conversation starts afre
 In Docker the bot cannot see or restart its own code. Installed natively as a systemd service, you can ask it in Telegram to change itself ("add a /weather command"), and it edits its code, checks it, commits and restarts.
 
 ```bash
-cd Claude_Agents
-sudo bash telegram-voice-agent/native/install.sh
+cd tva
+sudo bash native/install.sh
 ```
 
 The script:
@@ -121,7 +118,7 @@ The script:
 
 The bot runs as that user, not root. Its root permissions are limited to a checked self-restart and a manual rollback. To return to the previous commit, ask the bot to roll back; it saves the current commit in a `manual-rollback/<time>` branch before resetting and restarting.
 
-If that user already existed with sudo or docker rights, `install.sh` lists them. Remove them with `sudo bash telegram-voice-agent/native/restrict-user.sh` (report only), then the same with `--apply`. It takes the user out of the sudo/admin/wheel/docker/lxd/disk groups and disables its rules in `/etc/sudoers.d` (backups go to `/root/sudoers-backup-*`). It warns about cron jobs of that user that use sudo or docker, and refuses to apply if nobody else could become root afterwards.
+If that user already existed with sudo or docker rights, `install.sh` lists them. Remove them with `sudo bash native/restrict-user.sh` (report only), then the same with `--apply`. It takes the user out of the sudo/admin/wheel/docker/lxd/disk groups and disables its rules in `/etc/sudoers.d` (backups go to `/root/sudoers-backup-*`). It warns about cron jobs of that user that use sudo or docker, and refuses to apply if nobody else could become root afterwards.
 
 If a new version crashes 4 times within 5 minutes, systemd rolls the repository back to the last commit that ran healthy for a minute. The broken state is saved in a `broken/<time>` git branch, and you get a Telegram message. If the old version crashes too (a bad token, no network), it stops and tells you instead of looping.
 
